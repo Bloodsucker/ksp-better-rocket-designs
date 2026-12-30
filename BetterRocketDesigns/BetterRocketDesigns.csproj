@@ -1,5 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.props" Condition="Exists('..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.props')" />
+  <Import Project="..\packages\JsonPoke.1.2.0\build\JsonPoke.props" Condition="Exists('..\packages\JsonPoke.1.2.0\build\JsonPoke.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -12,6 +14,8 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -31,15 +35,6 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>$(KSP_DEV)\KSP_x64_Data\Managed\Assembly-CSharp.dll</HintPath>
-    </Reference>
-    <Reference Include="Assembly-CSharp-firstpass">
-      <HintPath>$(KSP_DEV)\KSP_x64_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath>
-    </Reference>
-    <Reference Include="ClickThroughBlocker">
-      <HintPath>$(KSP_DEV)\GameData\000_ClickThroughBlocker\Plugins\ClickThroughBlocker.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -48,21 +43,6 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
-    <Reference Include="UnityEngine">
-      <HintPath>$(KSP_DEV)\KSP_x64_Data\Managed\UnityEngine.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.AnimationModule">
-      <HintPath>$(KSP_DEV)\KSP_x64_Data\Managed\UnityEngine.AnimationModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(KSP_DEV)\KSP_x64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>$(KSP_DEV)\KSP_x64_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
-      <HintPath>$(KSP_DEV)\KSP_x64_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ksp\ConfigNodeAdapter.cs" />
@@ -87,10 +67,38 @@
     <Content Include="Textures\open-64p.png" />
     <Content Include="Textures\save-as-64p.png" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent Condition="'$(OS)' == 'Windows_NT'">xcopy /Y /I "$(TargetDir)BetterRocketDesigns.dll" "$(KSP_DEV)\GameData\BetterRocketDesigns\"
-xcopy /Y /I "$(TargetDir)BetterRocketDesigns.pdb" "$(KSP_DEV)\GameData\BetterRocketDesigns\"
-xcopy /Y /I /E "$(ProjectDir)\Textures" "$(KSP_DEV)\GameData\BetterRocketDesigns\Textures"</PostBuildEvent>
+    <PostBuildEvent Condition="'$(OS)' == 'Windows_NT'">xcopy /Y /I "$(TargetDir)BetterRocketDesigns.dll" "$(KSPBT_GameRoot)\GameData\BetterRocketDesigns\"
+xcopy /Y /I "$(TargetDir)BetterRocketDesigns.pdb" "$(KSPBT_GameRoot)\GameData\BetterRocketDesigns\"
+xcopy /Y /I /E "$(ProjectDir)\Textures" "$(KSPBT_GameRoot)\GameData\BetterRocketDesigns\Textures"</PostBuildEvent>
   </PropertyGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\JsonPoke.1.2.0\build\JsonPoke.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\JsonPoke.1.2.0\build\JsonPoke.props'))" />
+    <Error Condition="!Exists('..\packages\JsonPoke.1.2.0\build\JsonPoke.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\JsonPoke.1.2.0\build\JsonPoke.targets'))" />
+    <Error Condition="!Exists('..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.props'))" />
+    <Error Condition="!Exists('..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.targets'))" />
+  </Target>
+  <Import Project="..\packages\JsonPoke.1.2.0\build\JsonPoke.targets" Condition="Exists('..\packages\JsonPoke.1.2.0\build\JsonPoke.targets')" />
+  <Import Project="..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.targets" Condition="Exists('..\packages\KSPBuildTools.1.1.1\build\KSPBuildTools.targets')" />
+  <ItemGroup>
+    <!-- ClickThroughBlocker dependency -->
+    <ModReference Include="ClickThroughBlocker">
+      <DLLPath>GameData\000_ClickThroughBlocker\Plugins\ClickThroughBlocker.dll</DLLPath>
+      <CKANIdentifier>ClickThroughBlocker</CKANIdentifier>
+    </ModReference>
+  </ItemGroup>
+  <ItemGroup>
+    <KSPVersionFile Include=".">
+      <Destination>$(KSPBT_ModRoot)/BetterRocketDesigns.version</Destination>
+      <URL>https://github.com/Bloodsucker/ksp-better-rocket-designs/releases/latest/download/BetterRocketDesigns.version</URL>
+      <Download>https://github.com/Bloodsucker/ksp-better-rocket-designs/releases/latest</Download>
+    </KSPVersionFile>
+  </ItemGroup>
 </Project>

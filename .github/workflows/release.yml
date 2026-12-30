@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version-string:
+        description: Release tag version, for example v1.2.0
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Validate release version and branch
+        env:
+          RELEASE_VERSION: ${{ inputs.version-string }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/master" ]]; then
+            echo "Release workflow must be dispatched from master." >&2
+            exit 1
+          fi
+          if [[ ! "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a vX.Y.Z release version: $RELEASE_VERSION" >&2
+            exit 1
+          fi
+
+  create-release:
+    needs: validate
+    permissions:
+      contents: write
+    uses: KSPModdingLibs/KSPBuildTools/.github/workflows/create-release.yml@1.1.1
+    with:
+      version-string: ${{ inputs.version-string }}
+      version-template-extension: ''
+      solution-file-path: BetterRocketDesigns.sln
+      use-ckan: true
+      dependency-identifiers: ClickThroughBlocker
+      artifacts: GameData LICENSE* README* CHANGELOG.md
