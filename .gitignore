@@ -366,3 +366,5 @@ FodyWeavers.xsd
 build/*
 .vscode/launch.json
 .github/tests
+
+GameData/*
