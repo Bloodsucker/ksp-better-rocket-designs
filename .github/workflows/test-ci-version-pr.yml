@@ -1,0 +1,25 @@
+name: Test CI version lookup
+
+on:
+  pull_request:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get CI version from latest release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          if [[ ! "$latest_tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Latest release tag is not a vX.Y.Z version: $latest_tag" >&2
+            exit 1
+          fi
+          echo "ci-version=${BASH_REMATCH[1]}-ci.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
