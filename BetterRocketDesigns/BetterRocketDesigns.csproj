@@ -94,12 +94,11 @@ xcopy /Y /I /E "$(ProjectDir)\Textures" "$(KSPBT_GameRoot)\GameData\BetterRocket
       <CKANIdentifier>ClickThroughBlocker</CKANIdentifier>
     </ModReference>
   </ItemGroup>
-  <!-- Version Files -->
-<ItemGroup>
-  <KSPVersionFile Include=".">
-    <Destination>$(KSPBT_ModRoot)/BetterRocketDesigns.version</Destination>
-    <URL>https://github.com/Bloodsucker/ksp-better-rocket-designs/releases/latest/download/mymod.version</URL>
-    <Download>https://github.com/Bloodsucker/ksp-better-rocket-designs/releases/latest</Download>
-  </KSPVersionFile>
-</ItemGroup>
+  <ItemGroup>
+    <KSPVersionFile Include=".">
+      <Destination>$(KSPBT_ModRoot)/BetterRocketDesigns.version</Destination>
+      <URL>https://github.com/Bloodsucker/ksp-better-rocket-designs/releases/latest/download/BetterRocketDesigns.version</URL>
+      <Download>https://github.com/Bloodsucker/ksp-better-rocket-designs/releases/latest</Download>
+    </KSPVersionFile>
+  </ItemGroup>
 </Project>
