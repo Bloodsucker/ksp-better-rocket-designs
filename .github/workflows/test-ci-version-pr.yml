@@ -22,4 +22,6 @@ jobs:
             echo "Latest release tag is not a vX.Y.Z version: $latest_tag" >&2
             exit 1
           fi
-          echo "ci-version=${BASH_REMATCH[1]}-ci.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          ci_version="${BASH_REMATCH[1]}-ci.${GITHUB_RUN_NUMBER}"
+          echo "CI version: $ci_version"
+          echo "ci-version=$ci_version" >> "$GITHUB_OUTPUT"
