@@ -1,0 +1,66 @@
+name: Main CI
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      ci-version: ${{ steps.version.outputs.ci-version }}
+    steps:
+      - name: Get CI version from latest release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_tag="$(gh release view --json tagName --jq .tagName)"
+          if [[ ! "$latest_tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Latest release tag is not vX.Y.Z: $latest_tag" >&2
+            exit 1
+          fi
+          echo "ci-version=${BASH_REMATCH[1]}-ci.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+  build:
+    uses: KSPModdingLibs/KSPBuildTools/.github/workflows/build.yml@1.1.1
+    with:
+      solution-file-path: BetterRocketDesigns.sln
+      use-nuget-restore: true
+      use-ckan: true
+      dependency-identifiers: ClickThroughBlocker
+      artifacts: GameData LICENSE* README*
+
+  publish:
+    needs:
+      - version
+      - build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download KSP Build Tools package
+        uses: actions/download-artifact@v4.3.0
+        with:
+          name: ksp-better-rocket-designs-Release
+          path: ${{ runner.temp }}/package
+
+      - name: Assemble versioned ZIP
+        id: assemble
+        uses: KSPModdingLibs/KSPBuildTools/.github/actions/assemble-release@1.1.1
+        with:
+          working-directory: ${{ runner.temp }}/package
+          artifacts: GameData LICENSE* README*
+          output-file-name: BetterRocketDesigns-${{ needs.version.outputs.ci-version }}
+
+      - name: Upload CI package
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: BetterRocketDesigns-${{ needs.version.outputs.ci-version }}
+          path: ${{ steps.assemble.outputs.artifact-zip-path }}
+          if-no-files-found: error
+          compression-level: 0
