@@ -21,7 +21,7 @@ jobs:
         run: |
           latest_tag="$(gh release view --json tagName --jq .tagName)"
           if [[ ! "$latest_tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            echo "Latest release tag is not vX.Y.Z: $latest_tag" >&2
+            echo "Latest release tag is not a vX.Y.Z version: $latest_tag" >&2
             exit 1
           fi
           echo "ci-version=${BASH_REMATCH[1]}-ci.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
@@ -44,7 +44,7 @@ jobs:
       contents: read
     steps:
       - name: Download KSP Build Tools package
-        uses: actions/download-artifact@v4.3.0
+        uses: actions/download-artifact@v4
         with:
           name: ksp-better-rocket-designs-Release
           path: ${{ runner.temp }}/package
@@ -58,7 +58,7 @@ jobs:
           output-file-name: BetterRocketDesigns-${{ needs.version.outputs.ci-version }}
 
       - name: Upload CI package
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@v4
         with:
           name: BetterRocketDesigns-${{ needs.version.outputs.ci-version }}
           path: ${{ steps.assemble.outputs.artifact-zip-path }}

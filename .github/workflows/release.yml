@@ -1,65 +1,44 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version-string:
+        description: Release tag version, for example v1.2.0
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 jobs:
-  version:
-    runs-on: ubuntu-latest
-    outputs:
-      release-version: ${{ steps.version.outputs.release-version }}
-    steps:
-      - name: Validate release tag
-        id: version
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            echo "Expected a vX.Y.Z tag, received: $RELEASE_TAG" >&2
-            exit 1
-          fi
-          echo "release-version=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-
-  build:
-    needs: version
-    uses: KSPModdingLibs/KSPBuildTools/.github/workflows/build.yml@1.1.1
-    with:
-      solution-file-path: BetterRocketDesigns.sln
-      use-nuget-restore: true
-      use-ckan: true
-      dependency-identifiers: ClickThroughBlocker
-      artifacts: GameData LICENSE* README*
-
-  publish:
-    needs:
-      - version
-      - build
+  validate:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
-      - name: Download KSP Build Tools package
-        uses: actions/download-artifact@v4.3.0
-        with:
-          name: ksp-better-rocket-designs-Release
-          path: ${{ runner.temp }}/package
-
-      - name: Assemble release ZIP
-        id: assemble
-        uses: KSPModdingLibs/KSPBuildTools/.github/actions/assemble-release@1.1.1
-        with:
-          working-directory: ${{ runner.temp }}/package
-          artifacts: GameData LICENSE* README*
-          output-file-name: BetterRocketDesigns-${{ needs.version.outputs.release-version }}
-
-      - name: Publish GitHub Release
+      - name: Validate release version and branch
         env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.version.outputs.release-version }}
-          RELEASE_ZIP: ${{ steps.assemble.outputs.artifact-zip-path }}
-        run: gh release create "$RELEASE_TAG" "$RELEASE_ZIP" --verify-tag --generate-notes --title "BetterRocketDesigns $RELEASE_TAG"
+          RELEASE_VERSION: ${{ inputs.version-string }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/master" ]]; then
+            echo "Release workflow must be dispatched from master." >&2
+            exit 1
+          fi
+          if [[ ! "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a vX.Y.Z release version: $RELEASE_VERSION" >&2
+            exit 1
+          fi
+
+  create-release:
+    needs: validate
+    permissions:
+      contents: write
+    uses: KSPModdingLibs/KSPBuildTools/.github/workflows/create-release.yml@1.1.1
+    with:
+      version-string: ${{ inputs.version-string }}
+      version-template-extension: ''
+      solution-file-path: BetterRocketDesigns.sln
+      use-ckan: true
+      dependency-identifiers: ClickThroughBlocker
+      artifacts: GameData LICENSE* README* CHANGELOG.md
